@@ -82,7 +82,7 @@ export const REVIEWER_OPTIONS: Array<{
 }> = [
   {
     id: 'none',
-    labelTh: 'ไม่มีคนรีวิว',
+    labelTh: 'ขยับภาพ • ฟรี',
     labelEn: 'No Reviewer (Product/Scene Focus)',
     promptDirectiveEn:
       'Do NOT add a human reviewer or presenter; keep the focus strictly on the product/scene from the reference image(s).',

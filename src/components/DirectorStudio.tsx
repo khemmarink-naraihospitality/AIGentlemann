@@ -478,11 +478,11 @@ export function DirectorStudio({
             {/* Reviewer / Presenter Selector (Default: ไม่มีคนรีวิว) */}
             <div>
               <span className="mb-2 block text-xs font-medium text-[#C4CBD6]">
-                คนรีวิวในวิดีโอ (Reviewer)
+                โหมดวิดีโอ
               </span>
               <div
                 role="group"
-                aria-label="Reviewer option"
+                aria-label="โหมดวิดีโอ"
                 className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
               >
                 {REVIEWER_OPTIONS.map((opt) => {
@@ -504,6 +504,11 @@ export function DirectorStudio({
                   );
                 })}
               </div>
+              <p className="mt-2 text-xs leading-relaxed text-gray-300">
+                {reviewerOption === 'none'
+                  ? 'ขยับภาพเดิมบนเครื่อง ไม่มีคนรีวิว ไม่เสียค่า AI'
+                  : 'ใช้ Gemini สร้างบทและเสียงรีวิว อาจมีค่าใช้จ่าย'}
+              </p>
               {reviewerOption !== 'none' && (
                 <div className="mt-2.5 space-y-3 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-3">
                   <div className="flex items-center gap-3">
@@ -650,7 +655,7 @@ export function DirectorStudio({
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>สร้างวิดีโอเลย (ฟรี 100%)</span>
+                <span>{reviewerOption === 'none' ? 'สร้างวิดีโอฟรี' : 'สร้างวิดีโอพร้อมเสียงรีวิว'}</span>
               </button>
             )}
 
@@ -821,7 +826,7 @@ export function DirectorStudio({
                   พร้อมสร้างวิดีโอจากภาพของคุณทันที
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#949CA8]">
-                  ไม่ต้องพิมพ์คำสั่งใดๆ เพียงกดปุ่มด้านล่างเพื่อเรนเดอร์วิดีโอเคลื่อนไหวพร้อมดาวน์โหลดเป็นไฟล์ .mp4 ได้ฟรีทันทีบนหน้านี้
+                  สร้างวิดีโอจากภาพที่เลือกแล้วดาวน์โหลดเป็นไฟล์ MP4
                 </p>
                 <button
                   type="button"
