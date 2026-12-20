@@ -20,7 +20,7 @@ export const WORKSPACE_SCOPES = [
 export const WORKSPACE_PROJECT_ID = firebaseConfig.projectId;
 
 const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
+export const auth = getAuth(app);
 
 function createGoogleProvider(): GoogleAuthProvider {
   const provider = new GoogleAuthProvider();

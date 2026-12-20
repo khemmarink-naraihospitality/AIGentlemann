@@ -211,6 +211,7 @@ export function DirectorStudio({
           {needsWorkspaceAuth ? (
             <GoogleSignInButton
               onClick={onSignInWorkspace}
+              label="เชื่อม Drive และ Chat"
               loading={isSigningInWorkspace}
             />
           ) : (

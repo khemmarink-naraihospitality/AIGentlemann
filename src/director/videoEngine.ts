@@ -1,3 +1,4 @@
+import {studioFetch} from '../services/studioFetch';
 import type {
   AspectRatio,
   CustomReviewerPose,
@@ -1321,7 +1322,7 @@ async function convertBlobToMp4OnServer(
   rawBlob: Blob,
   signal?: AbortSignal
 ): Promise<Blob> {
-  const response = await fetch('/api/convert-to-mp4', {
+  const response = await studioFetch('/api/convert-to-mp4', {
     method: 'POST',
     headers: {
       'Content-Type': rawBlob.type || 'video/webm',
@@ -1347,7 +1348,7 @@ async function muxVideoAndAudioToMp4OnServer(params: {
   signal?: AbortSignal;
 }): Promise<Blob> {
   const videoBase64 = await blobToBase64(params.rawBlob);
-  const response = await fetch('/api/mux-mp4', {
+  const response = await studioFetch('/api/mux-mp4', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

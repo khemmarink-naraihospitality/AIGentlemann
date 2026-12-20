@@ -1,3 +1,4 @@
+import {studioFetch} from './services/studioFetch';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { DirectorStudio } from './components/DirectorStudio';
@@ -66,9 +67,9 @@ function readFileAsDataUrl(file: File): Promise<{ base64Data: string; mimeType: 
   });
 }
 
-function loadInitialLibrary(): SavedPrompt[] {
+function loadInitialLibrary(uid:string): SavedPrompt[] {
   try {
-    const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+    const raw = localStorage.getItem(LIBRARY_STORAGE_KEY + ':' + uid);
     if (!raw) return SEEDED_LIBRARY;
     const parsed = JSON.parse(raw) as SavedPrompt[];
     return Array.isArray(parsed) ? parsed : SEEDED_LIBRARY;
@@ -77,9 +78,9 @@ function loadInitialLibrary(): SavedPrompt[] {
   }
 }
 
-function loadInitialGuideSteps(): string[] {
+function loadInitialGuideSteps(uid:string): string[] {
   try {
-    const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+    const raw = localStorage.getItem(GUIDE_STORAGE_KEY + ':' + uid);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as string[];
     return Array.isArray(parsed) ? parsed : [];
@@ -88,7 +89,7 @@ function loadInitialGuideSteps(): string[] {
   }
 }
 
-export default function App() {
+export default function App({uid}: {uid:string}) {
   const defaultSample = SAMPLE_SCENES[0];
 
   const [activeView, setActiveView] = useState<AppView>('studio');
@@ -121,9 +122,9 @@ export default function App() {
   const [result, setResult] = useState<DirectorResult | null>(null);
   const [isSavedCurrent, setIsSavedCurrent] = useState(false);
 
-  const [savedLibrary, setSavedLibrary] = useState<SavedPrompt[]>(loadInitialLibrary);
+  const [savedLibrary, setSavedLibrary] = useState<SavedPrompt[]>(()=>loadInitialLibrary(uid));
   const [completedGuideSteps, setCompletedGuideSteps] =
-    useState<string[]>(loadInitialGuideSteps);
+    useState<string[]>(()=>loadInitialGuideSteps(uid));
 
   // Google Workspace Auth & Modal state
   const [needsWorkspaceAuth, setNeedsWorkspaceAuth] = useState(true);
@@ -154,7 +155,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(savedLibrary));
+      localStorage.setItem(LIBRARY_STORAGE_KEY + ':' + uid, JSON.stringify(savedLibrary));
     } catch {
       // Ignore storage quota errors
     }
@@ -162,7 +163,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(completedGuideSteps));
+      localStorage.setItem(GUIDE_STORAGE_KEY + ':' + uid, JSON.stringify(completedGuideSteps));
     } catch {
       // Ignore storage quota errors
     }
@@ -396,7 +397,7 @@ export default function App() {
 
       if (reviewerOption !== 'none') {
         setVideoRenderStage('กำลังวิเคราะห์สินค้าและสร้างเสียงพูดรีวิวภาษาไทย...');
-        const speechRes = await fetch('/api/reviewer-speech', {
+        const speechRes = await studioFetch('/api/reviewer-speech', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
@@ -513,7 +514,7 @@ export default function App() {
     setIsSavedCurrent(false);
 
     try {
-      const response = await fetch('/api/direct-prompt', {
+      const response = await studioFetch('/api/direct-prompt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

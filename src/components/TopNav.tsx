@@ -1,3 +1,4 @@
+import {logout} from "../services/googleAuth";
 import { Bookmark, Clapperboard, Compass, FolderOpen, SlidersHorizontal } from 'lucide-react';
 import type { AppView } from '../director/types';
 
@@ -116,6 +117,7 @@ export function TopNav({
             >
               New Session
             </button>
+            <button type="button" className="min-h-10 text-xs text-gray-300 hover:text-white" onClick={()=>void logout()}>ออกจากระบบ</button>
           </div>
         </div>
       </header>

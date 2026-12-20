@@ -1,3 +1,6 @@
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { config } from 'dotenv';
 import 'dotenv/config';
 import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import { execFile } from 'child_process';
@@ -123,6 +126,20 @@ async function resolveFrameInlinePart(frame: FramePayload): Promise<{
 const app = express();
 export default app;
 async function startServer() {
+  if (!process.env.VERCEL) config({path: '.env.local'});
+  const projectId = JSON.parse(process.env.VITE_FIREBASE_CONFIG || '{}').projectId;
+  const verifier = getAuth(initializeApp({projectId}));
+  app.use('/api', async (req,res,next) => {
+    if (req.method === 'GET' && req.path === '/health') return next();
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+    if (token && projectId) {
+      try {
+        const user = await verifier.verifyIdToken(token);
+        if (user.email_verified && user.firebase.sign_in_provider === 'google.com') return next();
+      } catch { /* Reject invalid or expired sessions. */ }
+    }
+    res.status(401).json({error:'กรุณาเข้าสู่ระบบด้วย Google อีกครั้ง'});
+  });
   app.use(express.json({ limit: '65mb' }));
 
   app.get('/api/health', (_req, res) => {
