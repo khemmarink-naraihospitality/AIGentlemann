@@ -331,7 +331,7 @@ export default function App({uid}: {uid:string}) {
     setDurationSeconds(8);
     setVisualStyle(scene.visualStyle);
     setTargetEngine(scene.targetEngine);
-    setReviewerOption(scene.reviewerOption ?? 'none');
+    setReviewerOption('none');
     setCameraMotion(scene.mode === 'transition' ? 'transition' : 'dolly-in');
     setAtmosphere(scene.mode === 'transition' ? 'cinema-warm' : 'mist-glow');
     setThaiInstruction(scene.thaiInstruction);
@@ -594,7 +594,7 @@ export default function App({uid}: {uid:string}) {
     setDurationSeconds(item.durationSeconds);
     setTargetEngine(item.targetEngine);
     setVisualStyle(item.visualStyle);
-    setReviewerOption(item.reviewerOption ?? 'none');
+    setReviewerOption('none');
     setCameraMotion(item.mode === 'transition' ? 'transition' : 'dolly-in');
     setThaiInstruction(item.thaiInstruction);
     setResult(item.result);

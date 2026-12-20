@@ -464,7 +464,7 @@ export function DirectorStudio({
                 aria-label="โหมดการสร้างวิดีโอ"
                 className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
               >
-                {REVIEWER_OPTIONS.map((opt) => {
+                {REVIEWER_OPTIONS.filter(option => option.id === 'none').map((opt) => {
                   const active = !chatActive && reviewerOption === opt.id;
                   return (
                     <button
