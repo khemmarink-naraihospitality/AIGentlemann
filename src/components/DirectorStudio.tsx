@@ -14,7 +14,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { GoogleSignInButton } from './GoogleSignInButton';
 import {
   DURATION_OPTIONS,
   formatMasterPromptForClipboard,
@@ -156,9 +155,7 @@ export function DirectorStudio({
   onGeneratePrompt,
   onSaveResult,
   needsWorkspaceAuth,
-  isSigningInWorkspace,
   workspaceUserEmail,
-  onSignInWorkspace,
   onPickFromDrive,
   onOpenWorkspaceTab,
   onQuickUploadVideoToDrive,
@@ -276,13 +273,7 @@ export function DirectorStudio({
           <h1 className="font-display text-xl font-semibold tracking-tight text-[#F3F5F8] sm:text-3xl text-balance">
             สร้างวิดีโอ
           </h1>
-          {needsWorkspaceAuth ? (
-            <GoogleSignInButton
-              onClick={onSignInWorkspace}
-              label="เชื่อม Drive และ Chat"
-              loading={isSigningInWorkspace}
-            />
-          ) : (
+          {!needsWorkspaceAuth && (
             <button
               type="button"
               onClick={() => onOpenWorkspaceTab('drive')}
