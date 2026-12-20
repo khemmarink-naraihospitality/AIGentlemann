@@ -198,6 +198,26 @@ export function DirectorStudio({
 
   const activeReviewer =
     REVIEWER_OPTIONS.find((item) => item.id === reviewerOption) ?? REVIEWER_OPTIONS[0];
+  const [chatMode, setChatMode] = useState(false)
+  const [plan, setPlan] = useState('')
+  const [notice, setNotice] = useState('')
+  const chatActive = chatMode && reviewerOption === 'none'
+  const motions = mode === 'transition' ? ['transition'] : ['dolly-in', 'pull-out', 'pan-right']
+  const request = `ช่วยเลือกการเคลื่อนกล้องและแสงสำหรับคลิป ${aspectRatio} ตามโจทย์ด้านล่าง ตอบเพียงหนึ่งบรรทัดเป็นสามคำคั่นด้วยช่องว่าง เลือกกล้องจาก ${motions.join(', ')} แสงจาก mist-glow, cinema-warm, clean และความยาวเป็นตัวเลขจาก ${DURATION_OPTIONS.join(', ')} วินาที โจทย์: ${thaiInstruction || 'เน้นวัตถุหลักในภาพ'}`
+  function applyPlan() {
+    const [motion, light, seconds, extra] = plan.trim().replaceAll(String.fromCharCode(96), '').split(/\s+/)
+    const effect = ATMOSPHERE_OPTIONS.find(item => item.id === light)
+    const duration = DURATION_OPTIONS.find(item => String(item) === seconds)
+    const camera = CAMERA_MOTION_OPTIONS.find(item => item.id === motion)
+    if (!camera || !motions.includes(motion) || !duration || !effect || extra) {
+      setNotice('ตรวจคำตอบอีกครั้ง ตัวอย่าง ' + motions[0] + ' clean ' + DURATION_OPTIONS[0])
+      return
+    }
+    onCameraMotionChange(camera.id)
+    onAtmosphereChange(effect.id)
+    onDurationChange(duration)
+    setNotice('ตั้งค่าแล้ว กดสร้างวิดีโอเพื่อขยับภาพตามแผน')
+  }
   const elapsedSeconds = (videoProgress * durationSeconds).toFixed(1);
 
   return (
@@ -442,12 +462,12 @@ export function DirectorStudio({
                 className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
               >
                 {REVIEWER_OPTIONS.map((opt) => {
-                  const active = reviewerOption === opt.id;
+                  const active = !chatActive && reviewerOption === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => onReviewerOptionChange(opt.id)}
+                      onClick={() => { setChatMode(false); onReviewerOptionChange(opt.id) }}
                       aria-pressed={active}
                       className={`min-h-[40px] sm:min-h-[38px] rounded-md px-2 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                         active
@@ -461,13 +481,28 @@ export function DirectorStudio({
                 })}
                 <button
                   type="button"
-                  disabled
-                  className="flex min-h-10 cursor-not-allowed flex-col items-center justify-center rounded-md border border-dashed border-white/15 px-1 py-1 text-xs text-gray-400"
-                >
-                  <span>สร้างโดย ChatGPT</span>
-                  <span className="text-[11px]">ยังไม่เปิดใช้งาน</span>
-                </button>
+                  aria-pressed={chatActive}
+                  onClick={() => { onReviewerOptionChange('none'); setChatMode(true); setNotice('') }}
+                  className="min-h-10 rounded-md px-1 text-xs text-gray-300 aria-pressed:bg-[#222834] aria-pressed:text-amber-300"
+                >ขยับภาพโดย ChatGPT</button>
               </div>
+              {chatActive && (
+                <div className="mt-3 space-y-3 rounded-lg bg-black/25 p-3 text-sm">
+                  <p>ChatGPT ช่วยเลือกกล้อง แสง และเวลา เว็บจะขยับภาพเองโดยไม่เรียก API ของ ChatGPT</p>
+                  <p className="text-xs text-gray-300">ใช้คำสั่งเพิ่มเติมด้านล่างเป็นโจทย์ คัดลอกไปวางใน ChatGPT แล้วนำคำตอบกลับมาที่นี่ ไม่มีการส่งรูปอัตโนมัติ</p>
+                  <textarea readOnly aria-label="โจทย์สำหรับ ChatGPT" value={request} className="w-full rounded bg-black/30 p-2 text-xs" />
+                  <div className="flex flex-wrap gap-4 text-amber-300">
+                    <button type="button" onClick={async () => {
+                      try { await navigator.clipboard.writeText(request); setNotice('คัดลอกโจทย์แล้ว') }
+                      catch { setNotice('เลือกข้อความในช่องโจทย์แล้วคัดลอกด้วยตนเอง') }
+                    }}>คัดลอกโจทย์</button>
+                    <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT ↗</a>
+                  </div>
+                  <input aria-label="คำตอบจาก ChatGPT" placeholder="วางคำตอบจาก ChatGPT" value={plan} onChange={e => { setPlan(e.target.value); setNotice('') }} className="w-full rounded border border-white/20 p-2"/>
+                  <button type="button" disabled={!plan.trim() || isRenderingVideo} onClick={applyPlan} className="rounded bg-amber-400 px-3 py-2 text-black disabled:opacity-50">ใช้แผนนี้</button>
+                  <p role="status">{notice}</p>
+                </div>
+              )}
               <p className="mt-2 text-xs leading-relaxed text-gray-300">
                 {reviewerOption === 'none'
                   ? 'ขยับภาพเดิมบนเครื่อง ไม่มีคนรีวิว ไม่เสียค่า AI'
