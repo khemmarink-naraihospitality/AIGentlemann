@@ -135,10 +135,10 @@ async function startServer() {
     if (token && projectId) {
       try {
         const user = await verifier.verifyIdToken(token);
-        if (user.email_verified && user.firebase.sign_in_provider === 'google.com') return next();
+        if (user.email_verified && ['google.com', 'password'].includes(user.firebase.sign_in_provider)) return next();
       } catch { /* Reject invalid or expired sessions. */ }
     }
-    res.status(401).json({error:'กรุณาเข้าสู่ระบบด้วย Google อีกครั้ง'});
+    res.status(401).json({error:'กรุณาเข้าสู่ระบบอีกครั้ง'});
   });
   app.use(express.json({ limit: '65mb' }));
 
