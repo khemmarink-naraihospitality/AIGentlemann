@@ -66,8 +66,8 @@ test('selectPreferredVideoMimeType prioritizes video/mp4 and download filename a
   assert.equal(onlyWebm, 'video/webm');
   assert.equal(isMp4MimeType(onlyWebm), false);
 
-  assert.equal(buildMp4DownloadFilename('9:16', 5), 'genterman-9x16-5s.mp4');
-  assert.equal(buildMp4DownloadFilename('16:9', 8), 'genterman-16x9-8s.mp4');
+  assert.equal(buildMp4DownloadFilename('9:16', 5), 'gentermann-9x16-5s.mp4');
+  assert.equal(buildMp4DownloadFilename('16:9', 8), 'gentermann-16x9-8s.mp4');
 });
 
 test('getReviewerRigPreset and computeReviewerFrameRect keep head and hand visible on 9:16 and 16:9', () => {

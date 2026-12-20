@@ -47,20 +47,20 @@ export function TopNav({
   return (
     <>
       <header className="border-b border-white/[0.08] bg-[#0B0D11]">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-1 px-2 py-1 sm:gap-3 sm:px-6 sm:py-4">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
             onClick={() => onSelectView('studio')}
             className="font-display text-base font-semibold tracking-tight text-[#F3F5F8] sm:text-lg whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded min-h-[40px] flex items-center"
           >
-            Genterman
+            Gentermann
           </button>
 
           {/* Zone 2: Desktop 4 single-line text nav links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-3 xl:gap-7 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeView === item.id;
@@ -97,11 +97,11 @@ export function TopNav({
             <button
               type="button"
               onClick={onOpenWorkspace}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#151922] px-3 py-2 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-amber-400/50 hover:text-amber-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#151922] px-1 sm:px-3 py-2 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-amber-400/50 hover:text-amber-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <FolderOpen className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
               <span className="hidden sm:inline">Drive &amp; Chat</span>
-              <span className="sm:hidden">Workspace</span>
+              <span className="sm:hidden">ไฟล์</span>
               {isWorkspaceConnected && (
                 <span
                   aria-label="เชื่อมต่อ Google แล้ว"
@@ -113,9 +113,9 @@ export function TopNav({
             <button
               type="button"
               onClick={onResetSession}
-              className="min-h-[40px] rounded-lg border border-white/[0.12] bg-[#151922] px-3 sm:px-3.5 py-2 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-white/[0.22] hover:bg-[#1C222E] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="min-h-[40px] rounded-lg border border-white/[0.12] bg-[#151922] px-1 sm:px-3.5 py-2 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-white/[0.22] hover:bg-[#1C222E] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              New Session
+              <span className="sm:hidden">เริ่มใหม่</span><span className="hidden sm:inline">New Session</span>
             </button>
             <button type="button" className="min-h-10 text-xs text-gray-300 hover:text-white" onClick={()=>void logout()}>ออกจากระบบ</button>
           </div>

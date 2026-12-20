@@ -31,7 +31,7 @@ function Login() {
     <section className="w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-[#15181e] shadow-2xl">
       <div className="relative">
         <img className="h-32 w-full object-cover" src="/src/assets/images/sample_cafe_golden_1796892983870.jpg" alt=""/>
-        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/90 to-transparent p-7 font-display text-3xl font-semibold">Genterman<span className="text-amber-400">.</span></div>
+        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/90 to-transparent p-7 font-display text-3xl font-semibold">Gentermann<span className="text-amber-400">.</span></div>
       </div>
       <div className="p-7">
         <h1 className="mb-2 text-xl font-semibold">เข้าสู่สตูดิโอ</h1>

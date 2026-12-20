@@ -65,7 +65,7 @@ export function buildChatShareMessage(input: {
 }): string {
   const lines: string[] = [];
   const customNote = input.customNote?.trim();
-  const title = input.title?.trim() || 'Genterman Video Studio';
+  const title = input.title?.trim() || 'Gentermann Video Studio';
 
   lines.push(`🎬 *${title}*`);
 

@@ -30,13 +30,13 @@ test('buildDriveImageListQuery escapes quotes and appends search condition', () 
 
 test('buildChatShareMessage formats Drive video link, speech script, and prompt cleanly', () => {
   const msg = buildChatShareMessage({
-    title: 'Genterman Clip',
+    title: 'Gentermann Clip',
     driveWebViewLink: 'https://drive.google.com/file/d/abc/view',
     spokenScriptTh: 'เซรั่มขวดนี้ช่วยให้ผิวชุ่มชื้น',
     masterPrompt: 'Slow dolly in on serum bottle.',
     customNote: 'ฝากตรวจสอบคลิปใหม่ครับ',
   });
-  assert.ok(msg.includes('🎬 *Genterman Clip*'));
+  assert.ok(msg.includes('🎬 *Gentermann Clip*'));
   assert.ok(msg.includes('ฝากตรวจสอบคลิปใหม่ครับ'));
   assert.ok(msg.includes('https://drive.google.com/file/d/abc/view'));
   assert.ok(msg.includes('Slow dolly in on serum bottle.'));

@@ -1284,7 +1284,7 @@ export function buildMp4DownloadFilename(
   aspectRatio: AspectRatio,
   durationSeconds: number
 ): string {
-  return `genterman-${aspectRatio.replace(':', 'x')}-${durationSeconds}s.mp4`;
+  return `gentermann-${aspectRatio.replace(':', 'x')}-${durationSeconds}s.mp4`;
 }
 
 export function getSupportedVideoMimeType(): string {

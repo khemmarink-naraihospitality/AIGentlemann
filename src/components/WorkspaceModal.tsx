@@ -307,7 +307,7 @@ export function WorkspaceModal({
 
   const selectedSpaceObj = chatSpaces.find((s) => s.name === selectedSpaceName);
   const composedChatText = buildChatShareMessage({
-    title: 'Genterman Studio Video',
+    title: 'Gentermann Studio Video',
     driveWebViewLink: includeDriveLink ? uploadedDriveVideo?.webViewLink : undefined,
     spokenScriptTh: videoOutput?.spokenScriptTh,
     masterPrompt: includePrompt ? directorResult?.masterPrompt : undefined,

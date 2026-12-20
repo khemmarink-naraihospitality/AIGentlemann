@@ -103,10 +103,10 @@ export function FrameDropzone({
               alt={frame.label || slotLabel}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="h-52 w-full object-contain bg-[#07090C]"
+              className="h-32 sm:h-44 w-full object-contain bg-[#07090C]"
             />
           ) : (
-            <div className="flex h-52 w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#161B24] to-[#0E1117] px-4 text-center">
+            <div className="flex h-44 w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#161B24] to-[#0E1117] px-4 text-center">
               <ImagePlus className="h-6 w-6 text-[#949CA8]" aria-hidden="true" />
               <span className="text-xs text-[#949CA8]">{frame.label}</span>
             </div>
@@ -123,7 +123,7 @@ export function FrameDropzone({
           </div>
         </div>
       ) : (
-        <div className="flex h-52 w-full flex-col items-center justify-center gap-2.5 bg-[#0B0D11] px-4 text-center">
+        <div className="flex h-44 w-full flex-col items-center justify-center gap-2.5 bg-[#0B0D11] px-4 text-center">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}

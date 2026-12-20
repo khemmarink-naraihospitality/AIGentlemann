@@ -228,15 +228,53 @@ export function DirectorStudio({
       setNotice('manual')
     }
   }
+  const instructions = (
+    <div className="mt-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <label
+          htmlFor="thai-instruction-input"
+          className="text-xs font-medium text-[#C4CBD6]"
+        >
+          คำสั่งเพิ่มเติม (ไม่บังคับ)
+        </label>
+        <span className="font-mono text-xs text-[#8A93A2]">
+          {thaiInstruction.length} chars
+        </span>
+      </div>
+
+      <textarea
+        id="thai-instruction-input"
+        value={thaiInstruction}
+        onChange={(e) => onThaiInstructionChange(e.target.value)}
+        rows={2}
+        placeholder="เช่น ซูมเข้าที่สินค้าพร้อมละอองน้ำ"
+        className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] p-3 text-sm leading-relaxed text-[#E6E9EF] placeholder:text-[#666F7D] focus:border-amber-400 focus:outline-none"
+      />
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-[#8A93A2]">ตัวอย่างคำสั่ง:</span>
+        {quickPrompts.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => onThaiInstructionChange(preset.text)}
+            className="min-h-10 rounded-md border border-white/[0.08] bg-[#0E1117] px-2.5 py-1 text-xs text-[#B6BECA] transition-colors hover:border-white/[0.2] hover:text-[#F3F5F8] whitespace-nowrap shrink-0"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
   const elapsedSeconds = (videoProgress * durationSeconds).toFixed(1);
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-5 pb-24 sm:px-6 md:py-8 md:pb-8">
+    <main className="mx-auto max-w-[1440px] px-2 py-3 pb-24 sm:px-5 md:py-4 md:pb-8">
       {/* Studio intro row */}
-      <div className="mb-6 flex flex-col gap-4 border-b border-white/[0.08] pb-5 md:mb-8 md:pb-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+      <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <h1 className="font-display text-xl font-semibold tracking-tight text-[#F3F5F8] sm:text-3xl text-balance">
-            Generate Your Vedio
+            สร้างวิดีโอ
           </h1>
           {needsWorkspaceAuth ? (
             <GoogleSignInButton
@@ -259,29 +297,21 @@ export function DirectorStudio({
         </div>
 
         {/* Sample scene switcher */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <span className="text-xs font-medium text-[#8A93A2] mr-1">
-            ภาพตัวอย่าง:
-          </span>
-          {SAMPLE_SCENES.map((scene) => (
-            <button
-              key={scene.id}
-              type="button"
-              onClick={() => onLoadSample(scene)}
-              className="min-h-[40px] rounded-lg border border-white/[0.1] bg-[#13161C] px-3 py-2 text-xs font-medium text-[#D5DAE2] transition-colors hover:border-amber-400/50 hover:text-amber-300 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              {scene.title}
-            </button>
-          ))}
-        </div>
+        <select aria-label="เลือกภาพตัวอย่าง" value="" className="min-h-10 w-full rounded-lg border border-white/10 bg-[#13161C] px-3 text-sm lg:w-auto" onChange={e => {
+          const scene = SAMPLE_SCENES.find(item => item.id === e.target.value)
+          if (scene) onLoadSample(scene)
+        }}>
+          <option value="" disabled>ลองใช้ภาพตัวอย่าง</option>
+          {SAMPLE_SCENES.map(scene => <option key={scene.id} value={scene.id}>{scene.title}</option>)}
+        </select>
       </div>
 
       {/* Main 2-column studio grid */}
-      <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-3 md:gap-5 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Shot Setup & Inputs */}
         <section
           aria-labelledby="setup-heading"
-          className="rounded-xl border border-white/[0.08] bg-[#13161C] p-4 sm:p-6 lg:col-span-5"
+          className="rounded-xl border border-white/[0.08] bg-[#13161C] min-w-0 p-3 sm:p-4 lg:col-span-5"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2
@@ -354,11 +384,11 @@ export function DirectorStudio({
           </div>
 
           {/* Technical Specs */}
-          <div className="mt-6 border-t border-white/[0.07] pt-5 space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-3 space-y-3">
+            <div className="grid grid-cols-[2fr_3fr] gap-2">
               <div>
                 <span className="mb-2 block text-xs font-medium text-[#C4CBD6]">
-                  สัดส่วนวิดีโอ (Aspect Ratio)
+                  สัดส่วนวิดีโอ
                 </span>
                 <div
                   role="group"
@@ -373,7 +403,7 @@ export function DirectorStudio({
                         type="button"
                         onClick={() => onAspectRatioChange(ratio)}
                         aria-pressed={active}
-                        className={`rounded-md px-3 py-2 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        className={`min-h-10 rounded-md px-0.5 py-2 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                           active
                             ? 'bg-amber-400 text-[#0B0D11]'
                             : 'text-[#949CA8] hover:text-[#E6E9EF]'
@@ -388,7 +418,7 @@ export function DirectorStudio({
 
               <div>
                 <span className="mb-2 block text-xs font-medium text-[#C4CBD6]">
-                  ความยาวคลิป (Duration)
+                  ความยาวคลิป
                 </span>
                 <div
                   role="group"
@@ -403,7 +433,7 @@ export function DirectorStudio({
                         type="button"
                         onClick={() => onDurationChange(sec)}
                         aria-pressed={active}
-                        className={`rounded-md py-2 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        className={`min-h-10 rounded-md py-2 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                           active
                             ? 'bg-[#222834] text-amber-300'
                             : 'text-[#949CA8] hover:text-[#E6E9EF]'
@@ -417,13 +447,13 @@ export function DirectorStudio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2">
               <div>
                 <label
                   htmlFor="camera-motion-select"
                   className="mb-2 block text-xs font-medium text-[#C4CBD6]"
                 >
-                  การเคลื่อนกล้อง (Camera Motion)
+                  การเคลื่อนกล้อง
                 </label>
                 <select
                   id="camera-motion-select"
@@ -444,7 +474,7 @@ export function DirectorStudio({
                   htmlFor="atmosphere-select"
                   className="mb-2 block text-xs font-medium text-[#C4CBD6]"
                 >
-                  บรรยากาศและแสง (Atmosphere)
+                  บรรยากาศและแสง
                 </label>
                 <select
                   id="atmosphere-select"
@@ -497,7 +527,7 @@ export function DirectorStudio({
                 >สร้างพรอมต์สำหรับ ChatGPT หรือ Gemini ภายนอก</button>
               </div>
               {chatActive && (
-                <div className="mt-3 space-y-3 rounded-lg bg-black/25 p-3 text-sm">
+                <div className="mt-2 space-y-2 rounded-lg bg-black/25 p-2 text-sm">
                   <label className="flex min-h-11 items-center gap-3 font-medium">
                     <input type="checkbox" role="switch" className="size-5 accent-amber-400" checked={withPresenter} onChange={e => setWithPresenter(e.target.checked)} />
                     มีคนรีวิวสินค้า
@@ -519,11 +549,13 @@ export function DirectorStudio({
                       <textarea className="mt-1 w-full rounded border border-white/20 p-2" placeholder="เว้นว่างเพื่อให้แชตปลายทางเขียนบท" value={speech} onChange={e => setSpeech(e.target.value)} />
                     </label>
                   </fieldset>}
-                  <p>คัดลอกพรอมต์ไปวางในแชตที่เลือก แล้วแนบรูปเองตามลำดับ</p>
-                  <textarea id="external-prompt" readOnly rows={7} aria-label="พรอมต์สร้างวิดีโอ" value={request} className="w-full rounded bg-black/30 p-3 text-sm" />
-                  <button type="button" onClick={copyPrompt} className="rounded bg-amber-400 px-4 py-2 text-black">คัดลอกพรอมต์</button>
+                  {instructions}
+
+                  <p className="text-xs">วางพรอมต์ในแชตที่เลือก แล้วแนบรูปตามลำดับ</p>
+                  <textarea id="external-prompt" readOnly rows={4} aria-label="พรอมต์สร้างวิดีโอ" value={request} className="w-full rounded bg-black/30 p-3 text-sm" />
+                  <button type="button" onClick={copyPrompt} className="min-h-11 w-full rounded bg-amber-400 px-4 py-2 text-black">คัดลอกพรอมต์</button>
                   <p role="status">{notice === request ? 'คัดลอกแล้ว' : notice === 'manual' ? 'กรุณาคัดลอกข้อความที่เลือกไว้' : ''}</p>
-                  <div className="flex flex-wrap gap-4 text-amber-300">
+                  <div className="flex min-h-10 items-center justify-around text-amber-300">
                     <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT ↗</a>
                     <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">เปิด Gemini ↗</a>
                   </div>
@@ -612,44 +644,6 @@ export function DirectorStudio({
             </div>
           </div>
 
-          {/* Optional Thai Instruction Input */}
-          <div className="mt-6 border-t border-white/[0.07] pt-5">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <label
-                htmlFor="thai-instruction-input"
-                className="text-xs font-medium text-[#C4CBD6]"
-              >
-                คำสั่งเพิ่มเติมภาษาไทย (ไม่บังคับ — เว้นว่างได้)
-              </label>
-              <span className="font-mono text-xs text-[#8A93A2]">
-                {thaiInstruction.length} chars
-              </span>
-            </div>
-
-            <textarea
-              id="thai-instruction-input"
-              value={thaiInstruction}
-              onChange={(e) => onThaiInstructionChange(e.target.value)}
-              rows={3}
-              placeholder="เว้นว่างได้เลยแล้วกดสร้างวิดีโอ หรือพิมพ์เพิ่มเติมสำหรับสร้าง Master Prompt เช่น ซูมเข้าไปที่สินค้าพร้อมละอองน้ำ"
-              className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] p-3 text-sm leading-relaxed text-[#E6E9EF] placeholder:text-[#666F7D] focus:border-amber-400 focus:outline-none"
-            />
-
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-[#8A93A2]">ตัวอย่างคำสั่ง:</span>
-              {quickPrompts.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => onThaiInstructionChange(preset.text)}
-                  className="rounded-md border border-white/[0.08] bg-[#0E1117] px-2.5 py-1 text-xs text-[#B6BECA] transition-colors hover:border-white/[0.2] hover:text-[#F3F5F8] whitespace-nowrap shrink-0"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Validation / Error Banners */}
           {videoError && (
             <div
@@ -661,7 +655,7 @@ export function DirectorStudio({
           )}
 
           {/* Primary & Secondary CTAs */}
-          <div className="mt-6 space-y-3">
+          <div className="mt-3 space-y-2">
             {isRenderingVideo ? (
               <button
                 type="button"
@@ -671,27 +665,23 @@ export function DirectorStudio({
                 <X className="h-4 w-4" aria-hidden="true" />
                 <span>ยกเลิกการเรนเดอร์ ({elapsedSeconds}s / {durationSeconds}s)</span>
               </button>
-            ) : (
+            ) : !chatActive && (
               <button
                 type="button"
                 onClick={() => {
-                  if (chatActive) {
-                    void copyPrompt()
-                    document.getElementById('external-prompt')?.scrollIntoView({block: 'center'})
-                    return
-                  }
                   scrollToVideoOnMobile();
                   onCreateVideo();
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>{chatActive ? 'คัดลอกพรอมต์สำหรับแชตภายนอก' : reviewerOption === 'none' ? 'สร้างวิดีโอฟรี' : 'สร้างวิดีโอพร้อมเสียงรีวิว'}</span>
+                <span>{reviewerOption === 'none' ? 'สร้างวิดีโอฟรี' : 'สร้างวิดีโอพร้อมเสียงรีวิว'}</span>
               </button>
             )}
 
             <details id="prompt-options" className="space-y-3">
               <summary className="cursor-pointer py-3 text-sm text-amber-300">ตั้งค่าและสร้างพรอมต์ด้วย Gemini</summary>
+              {!chatActive && instructions}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -764,7 +754,7 @@ export function DirectorStudio({
         <section
           ref={videoSectionRef}
           aria-labelledby="output-heading"
-          className="rounded-xl border border-white/[0.08] bg-[#13161C] p-4 sm:p-6 lg:col-span-7 space-y-6"
+          className="rounded-xl border border-white/[0.08] bg-[#13161C] min-w-0 p-3 sm:p-4 lg:col-span-7 space-y-6"
         >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-4">

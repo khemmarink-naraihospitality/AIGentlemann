@@ -33,7 +33,7 @@ export function SystemPromptView({
             id="system-prompt-heading"
             className="font-display text-2xl font-semibold tracking-tight text-[#F3F5F8]"
           >
-            System Instructions — Genterman
+            System Instructions — Gentermann
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[#949CA8]">
             ชุดคำสั่ง System Instructions ต้นฉบับสำหรับนำไปวางใน Google AI Studio (โมเดล Gemini Flash) หรือปรับแต่งเพิ่มเติมสำหรับเซสชันปัจจุบัน
