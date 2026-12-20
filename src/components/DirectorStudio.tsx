@@ -431,50 +431,6 @@ export function DirectorStudio({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="visual-style-select"
-                  className="mb-2 block text-xs font-medium text-[#C4CBD6]"
-                >
-                  สไตล์ภาพ (สำหรับ Prompt)
-                </label>
-                <select
-                  id="visual-style-select"
-                  value={visualStyle}
-                  onChange={(e) => onVisualStyleChange(e.target.value as VisualStyleId)}
-                  className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] px-3 py-2.5 text-sm text-[#E6E9EF] focus:border-amber-400 focus:outline-none"
-                >
-                  {VISUAL_STYLES.map((style) => (
-                    <option key={style.id} value={style.id}>
-                      {style.labelTh}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="target-engine-select"
-                  className="mb-2 block text-xs font-medium text-[#C4CBD6]"
-                >
-                  โมเดลปลายทาง (Veo / Vids)
-                </label>
-                <select
-                  id="target-engine-select"
-                  value={targetEngine}
-                  onChange={(e) => onTargetEngineChange(e.target.value as TargetEngine)}
-                  className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] px-3 py-2.5 text-sm text-[#E6E9EF] focus:border-amber-400 focus:outline-none"
-                >
-                  {TARGET_ENGINES.map((engine) => (
-                    <option key={engine.id} value={engine.id}>
-                      {engine.id}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
             {/* Reviewer / Presenter Selector (Default: ไม่มีคนรีวิว) */}
             <div>
               <span className="mb-2 block text-xs font-medium text-[#C4CBD6]">
@@ -667,27 +623,73 @@ export function DirectorStudio({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => {
-                scrollToVideoOnMobile();
-                onGeneratePrompt();
-              }}
-              disabled={isGeneratingPrompt}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-[#181C25] px-5 py-2.5 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-white/[0.22] hover:bg-[#202633] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              {isGeneratingPrompt ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  <span>กำลังให้ Gemini คิด Master Prompt...</span>
-                </>
-              ) : (
-                <>
-                  <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>คิด Master English Prompt (สำหรับ Veo 3 / Google Vids)</span>
-                </>
-              )}
-            </button>
+            <details id="prompt-options" className="space-y-3">
+              <summary className="cursor-pointer py-3 text-sm text-amber-300">ตั้งค่าและสร้างพรอมต์ด้วย Gemini</summary>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="visual-style-select"
+                    className="mb-2 block text-xs font-medium text-[#C4CBD6]"
+                  >
+                    สไตล์ภาพ
+                  </label>
+                  <select
+                    id="visual-style-select"
+                    value={visualStyle}
+                    onChange={(e) => onVisualStyleChange(e.target.value as VisualStyleId)}
+                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] px-3 py-2.5 text-sm text-[#E6E9EF] focus:border-amber-400 focus:outline-none"
+                  >
+                    {VISUAL_STYLES.map((style) => (
+                      <option key={style.id} value={style.id}>
+                        {style.labelTh}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="target-engine-select"
+                    className="mb-2 block text-xs font-medium text-[#C4CBD6]"
+                  >
+                    โมเดลปลายทาง (Veo / Vids)
+                  </label>
+                  <select
+                    id="target-engine-select"
+                    value={targetEngine}
+                    onChange={(e) => onTargetEngineChange(e.target.value as TargetEngine)}
+                    className="w-full rounded-lg border border-white/[0.1] bg-[#0B0D11] px-3 py-2.5 text-sm text-[#E6E9EF] focus:border-amber-400 focus:outline-none"
+                  >
+                    {TARGET_ENGINES.map((engine) => (
+                      <option key={engine.id} value={engine.id}>
+                        {engine.id}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  scrollToVideoOnMobile();
+                  onGeneratePrompt();
+                }}
+                disabled={isGeneratingPrompt}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-[#181C25] px-5 py-2.5 text-xs font-medium text-[#E6E9EF] transition-colors duration-150 hover:border-white/[0.22] hover:bg-[#202633] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                {isGeneratingPrompt ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    <span>กำลังให้ Gemini คิด Master Prompt...</span>
+                  </>
+                ) : (
+                  <>
+                    <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>สร้าง Master Prompt ด้วย Gemini</span>
+                  </>
+                )}
+              </button>
+            </details>
           </div>
         </section>
 
@@ -974,11 +976,18 @@ export function DirectorStudio({
               </p>
               <button
                 type="button"
-                onClick={onGeneratePrompt}
+                onClick={() => {
+                  const options = document.querySelector<HTMLDetailsElement>('#prompt-options')
+                  if (options) {
+                    options.open = true
+                    options.scrollIntoView({block: 'center'})
+                    options.querySelector('select')?.focus({preventScroll: true})
+                  }
+                }}
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#191E28] px-3.5 py-2 text-xs font-medium text-[#E6E9EF] transition-colors hover:border-amber-400/50 hover:text-amber-300 whitespace-nowrap shrink-0"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>สร้าง Master Prompt ด้วย Gemini</span>
+                <span>เปิดการตั้งค่าพรอมต์</span>
               </button>
             </div>
           )}
