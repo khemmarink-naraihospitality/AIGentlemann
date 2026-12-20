@@ -17,12 +17,16 @@ const NAV_ITEMS: Array<{
   mobileLabel: string;
 }> = [
   { id: 'studio', label: 'Director Studio', mobileLabel: 'Studio' },
-  { id: 'library', label: 'Prompt Library', mobileLabel: 'Library' },
-  { id: 'system', label: 'System Prompt', mobileLabel: 'System' },
-  { id: 'guide', label: 'Workspace Guide', mobileLabel: 'Guide' },
+  { id: 'system', label: 'Settings', mobileLabel: 'Settings' },
 ];
 
-function renderMobileIcon(id: AppView, isActive: boolean) {
+const SETTINGS_ITEMS = [
+  { id: 'system', label: 'System' },
+  { id: 'library', label: 'Library' },
+  { id: 'guide', label: 'Guide' },
+] as const;
+
+function renderNavIcon(id: AppView, isActive: boolean) {
   const cls = `h-5 w-5 ${isActive ? 'text-amber-400' : 'text-[#8A93A2]'}`;
   switch (id) {
     case 'studio':
@@ -44,6 +48,7 @@ export function TopNav({
   isWorkspaceConnected,
   onOpenWorkspace,
 }: TopNavProps) {
+  const primaryView = activeView === 'studio' ? 'studio' : 'system';
   return (
     <>
       <header className="border-b border-white/[0.08] bg-[#0B0D11]">
@@ -57,17 +62,14 @@ export function TopNav({
             Gentermann
           </button>
 
-          {/* Zone 2: Desktop 4 single-line text nav links */}
+          {/* Zone 2: Desktop navigation */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-3 xl:gap-7 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
-              const isActive = activeView === item.id;
-              const labelText =
-                item.id === 'library' && savedCount > 0
-                  ? `${item.label} (${savedCount})`
-                  : item.label;
+              const isActive = item.id === primaryView;
+              const labelText = item.label;
               return (
                 <button
                   key={item.id}
@@ -122,17 +124,34 @@ export function TopNav({
         </div>
       </header>
 
+      {primaryView === 'system' && (
+        <nav aria-label="Settings" className="mx-auto flex max-w-[1440px] justify-center gap-1 px-2 pt-3 md:gap-3">
+          {SETTINGS_ITEMS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectView(id)}
+              aria-current={activeView === id ? 'page' : undefined}
+              className={`flex min-h-11 items-center justify-center gap-1 rounded-lg px-2 text-sm focus-visible:ring-2 focus-visible:ring-amber-400 md:px-4 ${
+                activeView === id ? 'bg-amber-400/10 text-amber-400' : 'text-gray-300 hover:bg-white/5'
+              }`}
+            >
+              {renderNavIcon(id, activeView === id)}
+              {label}
+              {id === 'library' && savedCount > 0 && <span className="text-xs">({savedCount})</span>}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {/* Fixed Bottom Tab Bar on Mobile View (< md) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-4 border-t border-white/[0.08] bg-[#0B0D11]/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-2 border-t border-white/[0.08] bg-[#0B0D11]/95 backdrop-blur-md md:hidden"
       >
         {NAV_ITEMS.map((item) => {
-          const isActive = activeView === item.id;
-          const labelText =
-            item.id === 'library' && savedCount > 0
-              ? `${item.mobileLabel} (${savedCount})`
-              : item.mobileLabel;
+          const isActive = item.id === primaryView;
+          const labelText = item.mobileLabel;
           return (
             <button
               key={item.id}
@@ -141,7 +160,7 @@ export function TopNav({
               aria-current={isActive ? 'page' : undefined}
               className="flex min-h-[44px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              {renderMobileIcon(item.id, isActive)}
+              {renderNavIcon(item.id, isActive)}
               <span
                 className={`whitespace-nowrap ${
                   isActive ? 'text-amber-400' : 'text-[#8A93A2]'
