@@ -205,11 +205,18 @@ export function DirectorStudio({
     ? 'เริ่มจากภาพแรกแล้วเปลี่ยนผ่านอย่างนุ่มนวลไปจบที่ภาพที่สอง'
     : CAMERA_MOTION_OPTIONS.find(item => item.id === cameraMotion)?.labelTh
   const light = ATMOSPHERE_OPTIONS.find(item => item.id === atmosphere)?.labelTh
+  const [withPresenter, setWithPresenter] = useState(false)
+  const [presenter, setPresenter] = useState('ผู้หญิง')
+  const [highlights, setHighlights] = useState('')
+  const [speech, setSpeech] = useState('')
   const request = [
     `สร้างวิดีโอจากภาพแนบ ${mode === 'transition' ? 2 : 1} ภาพ สัดส่วน ${aspectRatio} ความยาว ${durationSeconds} วินาที`,
     `การเคลื่อนกล้อง: ${movement} บรรยากาศและแสง: ${light}`,
     'รักษารูปร่าง สี และรายละเอียดของวัตถุหลัก ให้การเคลื่อนไหวต่อเนื่องและไม่กระตุก',
     thaiInstruction.trim(),
+    withPresenter && `ให้${presenter}วัยผู้ใหญ่รีวิวสินค้า ถือสินค้าให้เห็นชัดและสาธิตวิธีใช้ตามความเหมาะสม พูดภาษาไทยเป็นธรรมชาติ ให้ปากตรงกับเสียง`,
+    withPresenter && highlights.trim() && `จุดเด่นสินค้า: ${highlights.trim()}`,
+    withPresenter && (speech.trim() ? `ใช้บทพูดภาษาไทยตามนี้: ${speech.trim()}` : 'เขียนบทพูดสั้นให้พอดีกับเวลาคลิป ใช้ข้อมูลที่ให้เท่านั้น ไม่กล่าวอ้างเกินจริง'),
     'ส่งวิดีโอ MP4 ที่ดาวน์โหลดได้ หากไม่รองรับการสร้างไฟล์ให้แจ้งข้อจำกัดก่อน'
   ].filter(Boolean).join('\n')
   async function copyPrompt() {
@@ -491,6 +498,27 @@ export function DirectorStudio({
               </div>
               {chatActive && (
                 <div className="mt-3 space-y-3 rounded-lg bg-black/25 p-3 text-sm">
+                  <label className="flex min-h-11 items-center gap-3 font-medium">
+                    <input type="checkbox" role="switch" className="size-5 accent-amber-400" checked={withPresenter} onChange={e => setWithPresenter(e.target.checked)} />
+                    มีคนรีวิวสินค้า
+                  </label>
+                  {withPresenter && <fieldset className="space-y-3">
+                    <legend>ผู้รีวิวในพรอมต์</legend>
+                    <div className="flex gap-5">
+                      {['ผู้หญิง', 'ผู้ชาย'].map(value => (
+                        <label key={value} className="flex min-h-10 items-center gap-2">
+                          <input type="radio" name="prompt-presenter" className="accent-amber-400" checked={presenter === value} onChange={() => setPresenter(value)} />
+                          {value}
+                        </label>
+                      ))}
+                    </div>
+                    <label className="block">จุดเด่นสินค้า
+                      <input className="mt-1 w-full rounded border border-white/20 p-2" placeholder="เช่น ขวดเล็ก พกพาง่าย" value={highlights} onChange={e => setHighlights(e.target.value)} />
+                    </label>
+                    <label className="block">บทพูดภาษาไทย
+                      <textarea className="mt-1 w-full rounded border border-white/20 p-2" placeholder="เว้นว่างเพื่อให้แชตปลายทางเขียนบท" value={speech} onChange={e => setSpeech(e.target.value)} />
+                    </label>
+                  </fieldset>}
                   <p>คัดลอกพรอมต์ไปวางในแชตที่เลือก แล้วแนบรูปเองตามลำดับ</p>
                   <textarea id="external-prompt" readOnly rows={7} aria-label="พรอมต์สร้างวิดีโอ" value={request} className="w-full rounded bg-black/30 p-3 text-sm" />
                   <button type="button" onClick={copyPrompt} className="rounded bg-amber-400 px-4 py-2 text-black">คัดลอกพรอมต์</button>
