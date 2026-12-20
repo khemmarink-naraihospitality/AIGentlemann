@@ -199,24 +199,27 @@ export function DirectorStudio({
   const activeReviewer =
     REVIEWER_OPTIONS.find((item) => item.id === reviewerOption) ?? REVIEWER_OPTIONS[0];
   const [chatMode, setChatMode] = useState(false)
-  const [plan, setPlan] = useState('')
   const [notice, setNotice] = useState('')
   const chatActive = chatMode && reviewerOption === 'none'
-  const motions = mode === 'transition' ? ['transition'] : ['dolly-in', 'pull-out', 'pan-right']
-  const request = `ช่วยเลือกการเคลื่อนกล้องและแสงสำหรับคลิป ${aspectRatio} ตามโจทย์ด้านล่าง ตอบเพียงหนึ่งบรรทัดเป็นสามคำคั่นด้วยช่องว่าง เลือกกล้องจาก ${motions.join(', ')} แสงจาก mist-glow, cinema-warm, clean และความยาวเป็นตัวเลขจาก ${DURATION_OPTIONS.join(', ')} วินาที โจทย์: ${thaiInstruction || 'เน้นวัตถุหลักในภาพ'}`
-  function applyPlan() {
-    const [motion, light, seconds, extra] = plan.trim().replaceAll(String.fromCharCode(96), '').split(/\s+/)
-    const effect = ATMOSPHERE_OPTIONS.find(item => item.id === light)
-    const duration = DURATION_OPTIONS.find(item => String(item) === seconds)
-    const camera = CAMERA_MOTION_OPTIONS.find(item => item.id === motion)
-    if (!camera || !motions.includes(motion) || !duration || !effect || extra) {
-      setNotice('ตรวจคำตอบอีกครั้ง ตัวอย่าง ' + motions[0] + ' clean ' + DURATION_OPTIONS[0])
-      return
+  const movement = mode === 'transition'
+    ? 'เริ่มจากภาพแรกแล้วเปลี่ยนผ่านอย่างนุ่มนวลไปจบที่ภาพที่สอง'
+    : CAMERA_MOTION_OPTIONS.find(item => item.id === cameraMotion)?.labelTh
+  const light = ATMOSPHERE_OPTIONS.find(item => item.id === atmosphere)?.labelTh
+  const request = [
+    `สร้างวิดีโอจากภาพแนบ ${mode === 'transition' ? 2 : 1} ภาพ สัดส่วน ${aspectRatio} ความยาว ${durationSeconds} วินาที`,
+    `การเคลื่อนกล้อง: ${movement} บรรยากาศและแสง: ${light}`,
+    'รักษารูปร่าง สี และรายละเอียดของวัตถุหลัก ให้การเคลื่อนไหวต่อเนื่องและไม่กระตุก',
+    thaiInstruction.trim(),
+    'ส่งวิดีโอ MP4 ที่ดาวน์โหลดได้ หากไม่รองรับการสร้างไฟล์ให้แจ้งข้อจำกัดก่อน'
+  ].filter(Boolean).join('\n')
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(request)
+      setNotice(request)
+    } catch {
+      document.querySelector<HTMLTextAreaElement>('#external-prompt')?.select()
+      setNotice('manual')
     }
-    onCameraMotionChange(camera.id)
-    onAtmosphereChange(effect.id)
-    onDurationChange(duration)
-    setNotice('ตั้งค่าแล้ว กดสร้างวิดีโอเพื่อขยับภาพตามแผน')
   }
   const elapsedSeconds = (videoProgress * durationSeconds).toFixed(1);
 
@@ -469,7 +472,7 @@ export function DirectorStudio({
                       type="button"
                       onClick={() => { setChatMode(false); onReviewerOptionChange(opt.id) }}
                       aria-pressed={active}
-                      className={`min-h-[40px] sm:min-h-[38px] rounded-md px-2 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      className={`${opt.id === 'none' ? 'order-first' : 'order-last'} min-h-[40px] sm:min-h-[38px] rounded-md px-2 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                         active
                           ? 'bg-[#222834] text-amber-300'
                           : 'text-[#949CA8] hover:text-[#E6E9EF]'
@@ -484,30 +487,26 @@ export function DirectorStudio({
                   aria-pressed={chatActive}
                   onClick={() => { onReviewerOptionChange('none'); setChatMode(true); setNotice('') }}
                   className="min-h-10 rounded-md px-1 text-xs text-gray-300 aria-pressed:bg-[#222834] aria-pressed:text-amber-300"
-                >ขยับภาพโดย ChatGPT</button>
+                >สร้างพรอมต์สำหรับ ChatGPT หรือ Gemini ภายนอก</button>
               </div>
               {chatActive && (
                 <div className="mt-3 space-y-3 rounded-lg bg-black/25 p-3 text-sm">
-                  <p>ChatGPT ช่วยเลือกกล้อง แสง และเวลา เว็บจะขยับภาพเองโดยไม่เรียก API ของ ChatGPT</p>
-                  <p className="text-xs text-gray-300">ใช้คำสั่งเพิ่มเติมด้านล่างเป็นโจทย์ คัดลอกไปวางใน ChatGPT แล้วนำคำตอบกลับมาที่นี่ ไม่มีการส่งรูปอัตโนมัติ</p>
-                  <textarea readOnly aria-label="โจทย์สำหรับ ChatGPT" value={request} className="w-full rounded bg-black/30 p-2 text-xs" />
+                  <p>คัดลอกพรอมต์ไปวางในแชตที่เลือก แล้วแนบรูปเองตามลำดับ</p>
+                  <textarea id="external-prompt" readOnly rows={7} aria-label="พรอมต์สร้างวิดีโอ" value={request} className="w-full rounded bg-black/30 p-3 text-sm" />
+                  <button type="button" onClick={copyPrompt} className="rounded bg-amber-400 px-4 py-2 text-black">คัดลอกพรอมต์</button>
+                  <p role="status">{notice === request ? 'คัดลอกแล้ว' : notice === 'manual' ? 'กรุณาคัดลอกข้อความที่เลือกไว้' : ''}</p>
                   <div className="flex flex-wrap gap-4 text-amber-300">
-                    <button type="button" onClick={async () => {
-                      try { await navigator.clipboard.writeText(request); setNotice('คัดลอกโจทย์แล้ว') }
-                      catch { setNotice('เลือกข้อความในช่องโจทย์แล้วคัดลอกด้วยตนเอง') }
-                    }}>คัดลอกโจทย์</button>
                     <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT ↗</a>
+                    <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">เปิด Gemini ↗</a>
                   </div>
-                  <input aria-label="คำตอบจาก ChatGPT" placeholder="วางคำตอบจาก ChatGPT" value={plan} onChange={e => { setPlan(e.target.value); setNotice('') }} className="w-full rounded border border-white/20 p-2"/>
-                  <button type="button" disabled={!plan.trim() || isRenderingVideo} onClick={applyPlan} className="rounded bg-amber-400 px-3 py-2 text-black disabled:opacity-50">ใช้แผนนี้</button>
-                  <p role="status">{notice}</p>
+                  <p className="text-xs text-gray-300">เว็บสร้างข้อความบนเครื่อง ไม่ส่งภาพอัตโนมัติ การสร้างวิดีโอขึ้นอยู่กับบริการและโควตาของบัญชีปลายทาง</p>
                 </div>
               )}
-              <p className="mt-2 text-xs leading-relaxed text-gray-300">
+              {!chatActive && <p className="mt-2 text-xs leading-relaxed text-gray-300">
                 {reviewerOption === 'none'
                   ? 'ขยับภาพเดิมบนเครื่อง ไม่มีคนรีวิว ไม่เสียค่า AI'
                   : 'ใช้ Gemini สร้างบทและเสียงรีวิว อาจมีค่าใช้จ่าย'}
-              </p>
+              </p>}
               {reviewerOption !== 'none' && (
                 <div className="mt-2.5 space-y-3 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-3">
                   <div className="flex items-center gap-3">
@@ -648,13 +647,18 @@ export function DirectorStudio({
               <button
                 type="button"
                 onClick={() => {
+                  if (chatActive) {
+                    void copyPrompt()
+                    document.getElementById('external-prompt')?.scrollIntoView({block: 'center'})
+                    return
+                  }
                   scrollToVideoOnMobile();
                   onCreateVideo();
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>{reviewerOption === 'none' ? 'สร้างวิดีโอฟรี' : 'สร้างวิดีโอพร้อมเสียงรีวิว'}</span>
+                <span>{chatActive ? 'คัดลอกพรอมต์สำหรับแชตภายนอก' : reviewerOption === 'none' ? 'สร้างวิดีโอฟรี' : 'สร้างวิดีโอพร้อมเสียงรีวิว'}</span>
               </button>
             )}
 
@@ -871,7 +875,7 @@ export function DirectorStudio({
                   พร้อมสร้างวิดีโอจากภาพของคุณทันที
                 </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#949CA8]">
-                  สร้างวิดีโอจากภาพที่เลือกแล้วดาวน์โหลดเป็นไฟล์ MP4
+                  {chatActive ? 'ใช้พรอมต์กับรูปภาพในแชตภายนอก หรือเลือกสร้างคลิปบนเครื่องด้านล่าง' : 'สร้างวิดีโอจากภาพที่เลือกแล้วดาวน์โหลดเป็นไฟล์ MP4'}
                 </p>
                 <button
                   type="button"
@@ -879,7 +883,7 @@ export function DirectorStudio({
                   className="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-xs font-semibold text-[#0B0D11] transition-colors hover:bg-amber-300"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  <span>สร้างวิดีโอทันที</span>
+                  <span>{chatActive ? 'ขยับภาพบนเครื่อง' : 'สร้างวิดีโอทันที'}</span>
                 </button>
               </div>
             )}
