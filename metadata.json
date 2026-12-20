@@ -1,0 +1,6 @@
+{
+  "name": "AI Video Director",
+  "description": "Image-to-Video AI prompt directing studio for Google Veo 3, Google Vids, Runway, and Kling AI with Thai instructions and bilingual director notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

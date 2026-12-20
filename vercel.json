@@ -1,10 +1,1 @@
-{
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "framework": "vite",
-  "rewrites": [
-    { "source": "/api/hf/:path*", "destination": "/api/hf?path=:path*" },
-    { "source": "/api/fal/:path*", "destination": "/api/fal?path=:path*" },
-    { "source": "/api/pexels/:path*", "destination": "/api/pexels?path=:path*" }
-  ]
-}
+{"rewrites":[{"source":"/api/(.*)","destination":"/api"}],"functions":{"api/index.ts":{"includeFiles":"{src/assets/images/**,node_modules/@ffmpeg-installer/linux-x64/**}"}}}
