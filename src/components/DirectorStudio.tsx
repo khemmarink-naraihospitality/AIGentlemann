@@ -478,11 +478,11 @@ export function DirectorStudio({
             {/* Reviewer / Presenter Selector (Default: ไม่มีคนรีวิว) */}
             <div>
               <span className="mb-2 block text-xs font-medium text-[#C4CBD6]">
-                โหมดวิดีโอ
+                โหมดการสร้างวิดีโอ
               </span>
               <div
                 role="group"
-                aria-label="โหมดวิดีโอ"
+                aria-label="โหมดการสร้างวิดีโอ"
                 className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
               >
                 {REVIEWER_OPTIONS.map((opt) => {
