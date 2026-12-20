@@ -483,7 +483,7 @@ export function DirectorStudio({
               <div
                 role="group"
                 aria-label="โหมดการสร้างวิดีโอ"
-                className="grid grid-cols-3 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
+                className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0D11] p-1"
               >
                 {REVIEWER_OPTIONS.map((opt) => {
                   const active = reviewerOption === opt.id;
@@ -503,6 +503,14 @@ export function DirectorStudio({
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  disabled
+                  className="flex min-h-10 cursor-not-allowed flex-col items-center justify-center rounded-md border border-dashed border-white/15 px-1 py-1 text-xs text-gray-400"
+                >
+                  <span>สร้างโดย ChatGPT</span>
+                  <span className="text-[11px]">ยังไม่เปิดใช้งาน</span>
+                </button>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-gray-300">
                 {reviewerOption === 'none'
